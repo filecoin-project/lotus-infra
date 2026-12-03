@@ -19,7 +19,7 @@ on:
 
 jobs:
   upgrade:
-    runs-on: [ self-hosted, linux, x64, 2xlarge ]
+    runs-on: runs-on=${{ github.run_id }}-${{ github.run_attempt }}/env=production/cpu=8/ram=16/family=c6a+c7a/image=ubuntu24-full-x64/volume=64gb:gp3
     timeout-minutes: 35
     env:
       LOTUS_BINARIES: 'lotus lotus-seed lotus-shed lotus-wallet lotus-gateway lotus-miner lotus-worker lotus-stats lotus-fountain'
