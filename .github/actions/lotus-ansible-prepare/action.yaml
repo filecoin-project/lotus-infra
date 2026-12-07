@@ -42,8 +42,9 @@ runs:
         echo -e "Host *\n  User ubuntu\n  StrictHostKeyChecking no" >> ~/.ssh/config
 
     # AWS access is through GitHub OIDC: the calling job needs `permissions: id-token: write`.
-    # The role is in the filoz-main account (941641221830), can only be assumed from this repo's
-    # main branch, and can only change records in the butterfly.fildev.network Route 53 zone.
+    # The role is in the filoz-main account (941641221830), can be assumed from any branch of this
+    # repo (not from pull requests or tags), and can only change records in the
+    # butterfly.fildev.network Route 53 zone.
     # See https://github.com/FilOzone/infra/blob/main/docs/AWS_ACCOUNTS.md.
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
