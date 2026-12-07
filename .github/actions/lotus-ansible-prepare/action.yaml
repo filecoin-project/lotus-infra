@@ -10,12 +10,6 @@ inputs:
   EC2_SSH_KEY:
     description: "Private SSH Key used by EC2 instance spin-up"
     required: true
-  AWS_ACCESS_KEY_ID:
-    description: "AWS Access Key ID"
-    required: true
-  AWS_SECRET_ACCESS_KEY:
-    description: "AWS Secret Access Key"
-    required: true
   AWS_REGION:
     description: "AWS Region"
     required: true
@@ -47,11 +41,14 @@ runs:
       run: |
         echo -e "Host *\n  User ubuntu\n  StrictHostKeyChecking no" >> ~/.ssh/config
 
+    # AWS access is through GitHub OIDC: the calling job needs `permissions: id-token: write`.
+    # The role is in the filoz-main account (941641221830), can only be assumed from this repo's
+    # main branch, and can only change records in the butterfly.fildev.network Route 53 zone.
+    # See https://github.com/FilOzone/infra/blob/main/docs/AWS_ACCOUNTS.md.
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
-        aws-access-key-id: ${{ inputs.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ inputs.AWS_SECRET_ACCESS_KEY }}
+        role-to-assume: arn:aws:iam::941641221830:role/lotus-infra-butterfly-dns
         aws-region: ${{ inputs.AWS_REGION }}
 
     - uses: actions/setup-python@v5
