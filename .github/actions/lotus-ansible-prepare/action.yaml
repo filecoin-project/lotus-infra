@@ -50,6 +50,9 @@ runs:
       uses: aws-actions/configure-aws-credentials@v4
       with:
         role-to-assume: arn:aws:iam::941641221830:role/lotus-infra-butterfly-dns
+        # Credentials aren't refreshed during the job, and the DNS update runs late in the
+        # reset (up to 180 minutes), so ask for the role's 3-hour maximum.
+        role-duration-seconds: 10800
         aws-region: ${{ inputs.AWS_REGION }}
 
     - uses: actions/setup-python@v5
