@@ -24,9 +24,11 @@ The maintainer owns the outcome and every action taken in their name. The agent 
 - **The upgrade's tracking doc belongs to the maintainer** (or to the session coordinating the upgrade). Read it; propose rows and text for it; don't edit it unless asked. Google Docs are read and edited with the `gog` CLI.
 - **Report outcomes as they are.** A failed run, a crash-looping service or a step you skipped goes in the report and the run log, with the error text.
 
-## Before touching anything: write a plan
+## Before touching anything: open a tracking issue and write a plan
 
-Start with a short written plan the maintainer can annotate. It should contain:
+At the start of an upgrade's Butterfly work, open a lotus-infra issue for its Butterfly runs, modeled on the previous upgrade's (nv29: [#1654](https://github.com/filecoin-project/lotus-infra/issues/1654), nv30: [#1664](https://github.com/filecoin-project/lotus-infra/issues/1664)): runs, key numbers, and a checklist with owners. Add it to the upgrade's project board and link it from the previous upgrade's issue, the tracking doc and the implementers call notes, so people outside the doc can follow along. Keep it updated at each milestone.
+
+Then write a short plan the maintainer can annotate. It should contain:
 
 1. **Preconditions, each checked with evidence** (a command and its output, or a link):
    - AWS access to the FilOz account. `aws login` sessions expire, and Terraform's AWS provider cannot read them directly; export temporary credentials first with `eval "$(aws configure export-credentials --profile <profile> --format env)"`.
@@ -59,6 +61,7 @@ Pick the wall-clock upgrade time first, then back-calculate. The reset workflow'
 - **Recreated hosts have new SSH host keys.** Use a separate `UserKnownHostsFile` for your checks rather than editing the maintainer's `~/.ssh/known_hosts`, and tell the maintainer they will see the host key warning.
 - **Lotus commands on the hosts** need the daemon's repo and token: `sudo env LOTUS_PATH=/var/lib/lotus lotus ...`. toolshed-1 and scratch-0 have no daemon unless someone sets one up.
 - **Check every service, not just the chain.** After a reset, confirm on each host that the daemon is up on the expected genesis and network version, and also that the miners, the faucet (`lotus-fountain`) and their helper units are active. New Lotus releases add config validation that the ansible templates may not satisfy yet; a crash-looping daemon on one host does not fail the workflow.
+- **Check the genesis on a node outside AWS.** The `butterfly` node on the ida dev box (`lotusctl butterfly`) is rebuilt from the commit carrying each new genesis and synced from an empty repo, which is the runbook's genesis check; it then follows the upgrade from outside the Butterfly hosts. Build Lotus there rather than on the maintainer's laptop, which may not have the memory.
 - **Keep a run log** in the plan file: timestamped, one line per event, with links to runs, PRs and commits, and the evidence for each claim.
 
 ## Pull requests
