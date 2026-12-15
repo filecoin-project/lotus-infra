@@ -135,6 +135,17 @@ The bootstrap peer list (`build/bootstrap/butterflynet.pi`) no longer needs upda
 
 👉 Example: [lotus#12966](https://github.com/filecoin-project/lotus/pull/12966) (March 2025) replaced `butterflynet.car.zst` and adjusted `params_butterfly.go` in the same PR. The older [lotus#12266](https://github.com/filecoin-project/lotus/pull/12266) predates zstd compression and dnsaddr, so its file list is no longer what to copy.
 
+## Connecting to Butterfly
+
+Share these with anyone joining a reset network (other implementers, FIP testers):
+
+- **Public RPC (no setup):** `https://faucet.butterfly.fildev.network/rpc/v1`, served by the faucet host (toolshed-0) through nginx. It answers Lotus JSON-RPC and Eth RPC.
+- **tFIL:** the faucet at https://faucet.butterfly.fildev.network.
+- **Your own node:** build Lotus from the commit that carries the reset's genesis (see [Committing Artifacts to Lotus](#committing-artifacts-to-lotus)) with `make butterflynet`, and run `lotus daemon` on an empty repo. The genesis and the `/dnsaddr/bootstrap.butterfly.fildev.network` bootstrap address are compiled in, so no flags are needed. Until the genesis is committed, a butterflynet build joins the previous network instead.
+- **SSH to the hosts:** see [SSH access for yourself](#ssh-access-for-yourself). Test miners go on scratch-0 or toolshed-1, never a preminer (see [Manual upgrade testing](#manual-upgrade-testing)).
+
+Every reset is a new network: nodes, wallets, sectors and payment channels from the previous one do not carry over.
+
 ## Manual upgrade testing
 
 After a reset, each upgrade's tracking doc has a "Generic Butterfly manual testing items" table (miner setup, sector pledge/terminate/extend/batch, actor withdraw/control-address changes) that's meant to be re-run every time, independent of what the specific upgrade changes. `scripts/butterfly_manual_testing.bash` automates that table against a throwaway miner and prints doc-ready command/output blocks for each item; see the comment at the top of the script for the subcommands.
