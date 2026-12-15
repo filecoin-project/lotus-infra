@@ -19,6 +19,9 @@ EnableEthRPC = true
 {% if lotus_daemon_enable_eth_rpc | default(false) | bool or lotus_daemon_enable_actor_events_api | default(false) | bool %}
 [ChainIndexer]
 EnableIndexer = true
+# Lotus refuses an enabled indexer without a retention setting (lotus#13587).
+# 0 keeps everything, which suits a short-lived devnet serving the events API.
+GCRetentionEpochs = 0
 {% endif %}
 
 {% if lotus_daemon_enable_actor_events_api | default(false) | bool %}
