@@ -6,7 +6,15 @@ This runbook is intended for maintainers of the Lotus-Infra repo and provides in
 
 ## General Information
 
-- A list of hosts for the Butterfly network infrastructure and their roles can be found [here](https://github.com/filecoin-project/lotus-infra/blob/main/ansible/inventories/butterfly.fildev.network/hosts.yml).
+- The hosts and their roles (all `<host>.butterfly.fildev.network`; the inventory is [`hosts.yml`](https://github.com/filecoin-project/lotus-infra/blob/main/ansible/inventories/butterfly.fildev.network/hosts.yml), sizes are in the Terraform deployment):
+
+  | Host | Size | Role | Use for testing? |
+  |---|---|---|---|
+  | preminer-0, preminer-1, preminer-2 | m5a.4xlarge (16 vCPU, 64 GiB) | Genesis miners t01000 to t01002, each with a daemon; they hold all of the network's mining power | No |
+  | bootstrap-0, bootstrap-1 | m5a.large (2 vCPU, 8 GiB) | Bootstrap peers behind `/dnsaddr/bootstrap.butterfly.fildev.network` | No |
+  | toolshed-0 | m5a.large | Faucet (`lotus-fountain`) and the public RPC at `https://faucet.butterfly.fildev.network/rpc/v1` | No (use its RPC instead) |
+  | scratch-0 | m5a.large | Spare host with a Lotus daemon; the default for test miners | Yes |
+  | toolshed-1 | m5a.large | Spare host, nothing installed by ansible | Yes |
 - The instances running the Butterfly network infrastructure are in the FilOz AWS account (us-east-1). FilOz members can get credentials to log in and confirm that these are running in their 1Password account.
 - The hosts are normally torn down after an upgrade's Butterfly testing is complete to save cost (see [Tearing down the Butterfly network](#tearing-down-the-butterfly-network)). Do not assume they exist; check first (see below).
 - A reset on hosts that have been provisioned before takes roughly 45 minutes of workflow time, most of it building Lotus.
