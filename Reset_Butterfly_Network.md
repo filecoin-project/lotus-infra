@@ -86,6 +86,17 @@ Note: a dry run does not work on freshly created hosts. Ansible check mode repor
 
 The real reset also sets up nginx for the faucet, Prometheus metrics, Promtail log forwarding, reboots the hosts, and captures the new genesis and a bundle of changed files as the `reset-artifacts` workflow artifact.
 
+### Secrets, and debugging a reset without them in the log
+
+The reset generates new keys every time: each host's libp2p key and API JWT secret and token, the preminers' BLS wallets, and the faucet and pcr wallets. The reset workflow's log is public, so neither the reset script nor the Ansible tasks that handle these keys print them: tracing is off while `ansible/setup_fildev_network.bash` generates keys, and those tasks run with `no_log`. When one of them fails, Ansible shows only "the output has been hidden due to the fact that 'no_log: true' was specified".
+
+Where to find the secrets of the running network:
+
+- **In the reset's `reset-artifacts` artifact:** `lotus-infra.tar` holds every generated `*.vault.yml` file (under `ansible/inventories/butterfly.fildev.network/host_vars/` and `group_vars/`), encrypted with Ansible Vault. Decrypt one with `ansible-vault view <file> --vault-password-file <file holding the password>`. The password is in 1Password (Eng Infra vault, item "lotus-infra ansible vault"); the workflows get the same password from the repo's `ANSIBLE_VAULT_PASSWORD` Actions secret, which can't be read back. Artifacts expire after the repo's artifact retention period, so copy what you need while the network is in use.
+- **On the hosts** (SSH as `ubuntu`, see [SSH access for yourself](#ssh-access-for-yourself)): each daemon's keystore is `/var/lib/lotus/keystore` and its API token `/var/lib/lotus/token`; `sudo env LOTUS_PATH=/var/lib/lotus lotus wallet list` and `lotus net id` show what was imported, and `lotus wallet export <address>` prints a wallet's key. The miners' repos are under `/var/lib/lotus-miner`.
+
+To debug a failed key task: note the host and task from the log, SSH to the host, check the keystore and `lotus wallet list` / `lotus net id`, and re-run the import by hand with the key from the decrypted vault file (`sudo -u fc env LOTUS_PATH=/var/lib/lotus lotus-shed keyinfo import < key.keyinfo`; the hosts run Lotus as the `fc` user, which prints its own error). Never paste key material into an issue, PR, or a workflow log.
+
 ## Solstice (nv29 and later): deploy the contracts after the reset
 
 The nv29 (Solstice, FIP-0118) migration wires two contracts into the reward actor at addresses baked into Lotus' `params_butterfly.go`. They do not survive a reset, and the migration fails at `UpgradeSolsticeHeight` if they are missing. Lotus cannot yet bootstrap Solstice at genesis: a network whose genesis network version is 29 or later comes up with a reward actor that has no SWA and no contracts, and no upgrade runs to fix that. So until that changes, butterfly genesis stays at nv28 with Solstice scheduled a few dozen epochs in, even when the branch under test targets a later upgrade. After every such reset, and before the Solstice epoch, run:
