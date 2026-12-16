@@ -16,6 +16,7 @@
     - name: Reigster lotus_jwt_keyinfo_decoded
       shell: lotus-shed base16 -decode "{{ lotus_jwt_keyinfo }}"
       register: lotus_jwt_keyinfo_decoded
+      no_log: true
     - name: Ensure jwt exists
       copy:
         content: "{{ lotus_jwt_keyinfo_decoded.stdout }}"
@@ -24,6 +25,7 @@
         mode: "0600"
         dest: "{{ lotus_path }}/keystore/{{ lotus_jwt_keyname }}"
       ignore_errors: "{{ ansible_check_mode }}"
+      no_log: true
     - name: Ensure token exists
       copy:
         content: "{{ lotus_jwt_token }}"
@@ -31,3 +33,4 @@
         group: "{{ lotus_user }}"
         mode: "0600"
         dest: "{{ lotus_path }}/token"
+      no_log: true
