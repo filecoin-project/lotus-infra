@@ -43,7 +43,8 @@
 #   PARAMS_SOURCE_HOST   (preminer-0.butterfly.fildev.network): a host that already has the params.
 #                        Set to empty to always use the public gateway.
 #   BINARY_SOURCE_HOST   (preminer-0.butterfly.fildev.network): where to copy lotus-miner from
-#   AWS_PROFILE_PARAMS   (filoz) and AWS_REGION_PARAMS (us-east-1): used to look up private IPs
+#   AWS_PROFILE_PARAMS   ($AWS_PROFILE, else filoz-main) and AWS_REGION_PARAMS (us-east-1): used
+#                        to look up private IPs for the params copy
 #   LOTUS_PATH_REMOTE    (/var/lib/lotus)
 #   LOTUS_USER_REMOTE    (fc)
 #   LOTUS_MINER_PATH_REMOTE (/home/<LOTUS_USER_REMOTE>/.lotusminer)
@@ -62,7 +63,7 @@ FAUCET_HOST="${FAUCET_HOST:-toolshed-0.butterfly.fildev.network}"
 FAUCET_ADDR="${FAUCET_ADDR:-}"
 PARAMS_SOURCE_HOST="${PARAMS_SOURCE_HOST-preminer-0.butterfly.fildev.network}"
 BINARY_SOURCE_HOST="${BINARY_SOURCE_HOST:-preminer-0.butterfly.fildev.network}"
-AWS_PROFILE_PARAMS="${AWS_PROFILE_PARAMS:-filoz}"
+AWS_PROFILE_PARAMS="${AWS_PROFILE_PARAMS:-${AWS_PROFILE:-filoz-main}}"
 AWS_REGION_PARAMS="${AWS_REGION_PARAMS:-us-east-1}"
 LOTUS_PATH_REMOTE="${LOTUS_PATH_REMOTE:-/var/lib/lotus}"
 LOTUS_USER_REMOTE="${LOTUS_USER_REMOTE:-fc}"
@@ -298,7 +299,8 @@ cmd_init_miner() {
   local miner_id daemon_peer miner_peer
   miner_id=$(miner_addr)
   daemon_peer=$(remote_lotus net id 2>/dev/null || true)
-  miner_peer=$(remote_miner net id 2>/dev/null || true)
+  # lotus-miner has no `net` command; init records the miner's PeerID on chain.
+  miner_peer=$({ remote_lotus state miner-info "$miner_id" 2>/dev/null || true; } | awk '/^PeerID:/{print $2; exit}')
   doc_block "lotus wallet new bls
 lotus send --from <faucet> ${owner_addr} ${fund_amount}
 lotus-miner init --sector-size=${SECTOR_SIZE} --owner=${owner_addr} --from=${owner_addr} --nosync" \
