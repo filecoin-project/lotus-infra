@@ -31,7 +31,7 @@ At the start of an upgrade's Butterfly work, open a lotus-infra issue for its Bu
 Then write a short plan the maintainer can annotate. It should contain:
 
 1. **Preconditions, each checked with evidence** (a command and its output, or a link):
-   - AWS access to the FilOz account. `aws login` sessions expire, and Terraform's AWS provider cannot read them directly; export temporary credentials first with `eval "$(aws configure export-credentials --profile <profile> --format env)"`.
+   - AWS access to the FilOz account ([filoz-main](https://github.com/FilOzone/infra/blob/main/docs/AWS_ACCOUNTS.md#filoz-main-941641221830)). `aws login` sessions expire, and Terraform's AWS provider cannot read them directly; export temporary credentials first with `eval "$(aws configure export-credentials --profile <profile> --format env)"`.
    - Host state: `terraform plan` in `terraform/testnets/deployments/butterfly_network`. After a clean teardown it shows 16 to add (8 instances, 8 A records). Anything else to change or destroy is a reason to stop and ask.
    - The Lotus branch: what it contains, how far it is behind `master`, and the Butterfly constants in `build/buildconstants/params_butterfly.go` (`GenesisNetworkVersion`, earlier upgrade heights, the new upgrade height). The new height is usually still unscheduled and needs a commit.
    - The genesis shape. What network version genesis starts at decides which actors and state exist (for example, whether reward contracts or a stream weight actor exist), and so which FIP behaviours can be tested at all. Spell out what is and isn't testable and let the maintainer choose.
