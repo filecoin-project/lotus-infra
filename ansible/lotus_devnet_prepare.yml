@@ -46,6 +46,8 @@
           ' > "{{ lotus_miner_presealed_metadata }}"
       vars:
         metadatafile: "pre-seal-{{ lotus_miner_addr }}.json"
+      # The command embeds the miner's private key.
+      no_log: true
     - name: Fetch preminer metadata 
       fetch:
         src: "{{ lotus_miner_presealed_metadata }}"

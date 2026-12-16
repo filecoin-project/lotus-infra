@@ -24,6 +24,8 @@
       owner: root
       group: root
       mode: "0644"
+  # The unit holds the reCAPTCHA secret key, and provisioning runs with --diff.
+  no_log: true
   notify:
     - systemd-daemon-reload
 
