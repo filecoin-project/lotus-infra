@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # AWS role via GitHub OIDC
-    runs-on: runs-on=${{ github.run_id }}-${{ github.run_attempt }}/env=production/cpu=8/ram=16/family=c6a+c7a/image=ubuntu24-full-x64/volume=64gb:gp3
+    runs-on: runs-on=${{ github.run_id }}-${{ github.run_attempt }}/env=production/cpu=8/ram=16/family=c6a+c7a/image=ubuntu24-full-x64/volume=64gb:gp3/spot=false
     timeout-minutes: 10
     env:
       NETWORK: ${{ inputs.network || 'butterflynet'}}
