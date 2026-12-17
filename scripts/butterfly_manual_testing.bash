@@ -29,6 +29,8 @@
 #                                  MINER_ADDR) read back after an upgrade migration
 #   pledge <count>                 pledge <count> CC sectors
 #   withdraw <amount-tfil>         withdraw from the miner actor's available balance
+#                                  (a new miner has almost none, and `fund` pays the owner wallet,
+#                                  not the actor: first `lotus send --from <owner> <miner> <amount>`)
 #   terminate <sectorNum...>       terminate sectors, then flush the termination batch
 #   extend <sectorNum...>          extend sectors' expiration (sectors must be chain-Active)
 #   precommit-batch                send the pending precommit batch now
