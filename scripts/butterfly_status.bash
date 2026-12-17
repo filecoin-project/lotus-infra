@@ -54,7 +54,7 @@ EOF
 fqdn() { case "$1" in *.*) echo "$1" ;; *) echo "$1.${BUTTERFLY_DOMAIN}" ;; esac; }
 
 printf '%-12s %-36s %-4s %-8s %-10s %s\n' HOST VERSION NV HEAD MINER GENESIS
-declare -a geneses=() migrated_to=()
+declare -a geneses=() migrated_to=() failed_on=()
 migration_lines=""
 for h in "${hosts[@]}"; do
   host=$(fqdn "$h")
@@ -73,8 +73,13 @@ for h in "${hosts[@]}"; do
     j=$(grep -oE '\{.*\}' <<<"$line" || true)
     [ -n "$j" ] || continue
     migration_lines+=$(jq -r --arg h "${h%%.*}" '"\($h)\t\(.ts)\t\(.msg)\theight=\(.height // "?")\tto=\(.to // "-")\tduration=\(.duration // "-")s"' <<<"$j" 2>/dev/null || true)$'\n'
-    to=$(jq -r 'select(.msg|test("COMPLETED")) | .to // empty' <<<"$j" 2>/dev/null || true)
-    [ -n "$to" ] && migrated_to+=("${h%%.*} $to")
+    msg=$(jq -r '.msg // empty' <<<"$j" 2>/dev/null || true)
+    case "$msg" in
+      "COMPLETED migration")
+        to=$(jq -r '.to // empty' <<<"$j" 2>/dev/null || true)
+        [ -n "$to" ] && migrated_to+=("${h%%.*} $to") ;;
+      FAILED*) failed_on+=("${h%%.*}") ;;
+    esac
   done < <(sed -n '/^MIGRATIONS$/,$p' <<<"$out" | tail -n +2)
 done
 
@@ -89,12 +94,20 @@ if [ -n "$migration_lines" ]; then
   echo
   echo "migration log lines (latest 3 per host):"
   printf '%s' "$migration_lines" | column -t -s $'\t'
-  # Each host's most recent COMPLETED migration should end at the same state root.
-  latest=$(printf '%s\n' "${migrated_to[@]}" | awk '{last[$1]=$2} END{for (h in last) print last[h]}' | sort -u)
-  if [ "$(wc -l <<<"$latest")" -eq 1 ]; then
-    echo "latest migration: all hosts with one reached $latest"
+  # Each host's most recent completed migration (not pre-migration) should end at
+  # the same state root. ${arr[@]+...} keeps empty arrays safe under set -u on bash 3.2.
+  if [ "${#migrated_to[@]}" -eq 0 ]; then
+    echo "latest migration: none completed yet"
   else
-    echo "latest migration: hosts DISAGREE on the resulting state root"
+    latest=$(printf '%s\n' ${migrated_to[@]+"${migrated_to[@]}"} | awk '{last[$1]=$2} END{for (h in last) print last[h]}' | sort -u)
+    if [ "$(wc -l <<<"$latest")" -eq 1 ]; then
+      echo "latest migration: all hosts with one reached $latest"
+    else
+      echo "latest migration: hosts DISAGREE on the resulting state root"
+    fi
+  fi
+  if [ "${#failed_on[@]}" -gt 0 ]; then
+    echo "FAILED migration lines on: $(printf '%s\n' ${failed_on[@]+"${failed_on[@]}"} | sort -u | tr '\n' ' ')"
   fi
 else
   echo "migration log lines: none (no upgrade has run since the daemons started)"
