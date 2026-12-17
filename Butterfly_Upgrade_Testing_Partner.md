@@ -49,7 +49,7 @@ Ask the maintainer whether to start with a short proof run: a reset with a small
 
 Pick the wall-clock upgrade time first, then back-calculate. The reset workflow's `genesis_timestamp` input pins genesis, so `height = (upgrade time - genesis time) / 30 s` regardless of when the reset runs, as long as the reset finishes before the pinned genesis. Choose times by working back from what has to happen before the upgrade:
 
-- The reset itself: about 45 minutes on hosts that were reset before, more on fresh hosts because of the proof parameter download.
+- The reset itself: see the reset durations in the runbook's General Information.
 - Committing the genesis to Lotus and Forest building and syncing with the new values.
 - Pre-upgrade fixtures, including sectors becoming Active, which needs a WindowPoSt and can take up to a day after ProveCommit.
 - Who will be awake to watch the upgrade, on the Lotus and Forest sides.
@@ -59,7 +59,7 @@ Pick the wall-clock upgrade time first, then back-calculate. The reset workflow'
 - **Pin what you deploy.** Give the reset workflow a commit SHA, not a branch name, so a later push cannot change what is running, and record the SHA.
 - **Check connectivity before the long run.** "Test access to all machines" takes a few minutes and catches SSH or runner problems before a reset that takes much longer.
 - **Recreated hosts have new SSH host keys.** Use a separate `UserKnownHostsFile` for your checks rather than editing the maintainer's `~/.ssh/known_hosts`, and tell the maintainer they will see the host key warning.
-- **Lotus commands on the hosts** need the daemon's repo and token: `sudo env LOTUS_PATH=/var/lib/lotus lotus ...`. toolshed-1 and scratch-0 have no daemon unless someone sets one up.
+- **Lotus commands on the hosts** need the daemon's repo and token: `sudo env LOTUS_PATH=/var/lib/lotus lotus ...`. Every host except toolshed-1 runs a daemon (see the runbook's host table).
 - **Check every service, not just the chain.** After a reset, confirm on each host that the daemon is up on the expected genesis and network version, and also that the miners, the faucet (`lotus-fountain`) and their helper units are active. New Lotus releases add config validation that the ansible templates may not satisfy yet; a crash-looping daemon on one host does not fail the workflow.
 - **Check the genesis on a node outside AWS.** The `butterfly` node on the ida dev box (`lotusctl butterfly`) is rebuilt from the commit carrying each new genesis and synced from an empty repo, which is the runbook's genesis check; it then follows the upgrade from outside the Butterfly hosts. Build Lotus there rather than on the maintainer's laptop, which may not have the memory.
 - **Keep a run log** in the plan file: timestamped, one line per event, with links to runs, PRs and commits, and the evidence for each claim.
