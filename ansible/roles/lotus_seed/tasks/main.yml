@@ -22,6 +22,7 @@
     group: "{{ lotus_user }}"
     mode: "0600"
     dest: "/tmp/{{ lotus_seed_miner_addr }}.key"
+  no_log: true
 
 - name: Creating seed workers
   include_tasks: worker.yml

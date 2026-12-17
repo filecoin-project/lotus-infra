@@ -60,6 +60,11 @@ network_flag=$(ansible -o -i $hostfile -b -m debug -a 'msg="{{ network_flag }}"'
 prepare_tmp=$(basename $(ansible -o -i $hostfile -b -m debug -a 'msg="{{ lotus_miner_data_root }}"' preminer0 | sed 's/.*=>//' | jq -r '.msg' ))
 
 if [ "$generate_new_keys" = true ]; then
+  # This script runs with `set -x`, and its log is public in GitHub Actions. Turn
+  # tracing off while keys are generated and written, so no private key, JWT
+  # secret or token is printed.
+  { set +x; } 2>/dev/null
+
   # get a list of all hosts which have a lotus_libp2p_address defined somewhere in their group / hosts vars.
   libp2p_hosts=( $(ansible-inventory -i $hostfile --list | jq -r '._meta.hostvars | to_entries[] | select( .value.lotus_libp2p_address?) | .key ') )
   jwt_hosts=( $(ansible-inventory -i $hostfile --list | jq -r '._meta.hostvars | to_entries[] | select( .value.lotus_import_jwt?) | .key ') )
@@ -119,6 +124,7 @@ vault_lotus_wallet_keyinfo: $secp256k1_keyinfo
 vault_lotus_wallet_address: $secp256k1_address
 EOF
 
+  set -x
 
   # generate multiaddrs for the bootstrap peers
   bootstrap_multiaddrs=( $(ansible -o -i $hostfile -b -m debug -a 'msg="/dns4/{{ ansible_host }}/tcp/{{ lotus_libp2p_port }}/p2p/{{ lotus_libp2p_address }}"' bootstrap | sed 's/.* =>//' | jq -r '.msg') )

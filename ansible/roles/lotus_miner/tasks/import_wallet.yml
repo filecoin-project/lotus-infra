@@ -15,6 +15,11 @@
       shell:
         cmd: /usr/local/bin/lotus-shed keyinfo import
         stdin: "{{ lotus_miner_wallet_keyinfo }}"
-      ignore_errors: true
+      register: keyinfo_import
+      # Re-running on a node that already has the key fails with Lotus's
+      # "key already exists"; anything else is a real failure.
+      failed_when: keyinfo_import.rc != 0 and 'key already exists' not in keyinfo_import.stderr
+      changed_when: keyinfo_import.rc == 0
+      no_log: true
       environment:
         LOTUS_PATH: "{{ lotus_path }}"
